@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chặn Spam – Chính sách quyền riêng tư</title>
+<style>
+  :root { --red:#C62828; --ink:#1d1d1f; --muted:#5f6368; --bg:#fafafa; --card:#fff; --line:#e6e6e6; }
+  @media (prefers-color-scheme: dark) { :root { --ink:#ececec; --muted:#a0a0a0; --bg:#141414; --card:#1e1e1e; --line:#2e2e2e; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  header { background:var(--red); color:#fff; padding:28px 16px; }
+  header h1 { margin:0 auto; max-width:760px; font-size:26px; }
+  header p { margin:6px auto 0; max-width:760px; opacity:.9; font-size:14px; }
+  main { max-width:760px; margin:0 auto; padding:20px 16px 60px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin:14px 0; }
+  h2 { font-size:18px; margin:0 0 8px; color:var(--red); }
+  ul { padding-left:20px; margin:6px 0; }
+  .no li::marker { content:"✕  "; color:var(--red); }
+  .yes li::marker { content:"✓  "; color:#2e7d32; }
+  small, .muted { color:var(--muted); }
+  a { color:var(--red); }
+  hr { border:0; border-top:1px solid var(--line); margin:36px 0 18px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🛡️ Chặn Spam — Chính sách quyền riêng tư</h1>
+  <p>Cập nhật lần cuối: 10/12/2026 · Áp dụng cho ứng dụng Android “Chặn Spam” (vn.chanspam)</p>
+</header>
+<main>
+
+<section>
+  <h2>Tóm tắt</h2>
+  <p>Chặn Spam giúp bạn chặn cuộc gọi rác ngay trên điện thoại. <b>Mọi việc chặn cuộc gọi đều xử lý trên máy của bạn.</b>
+  Danh bạ, danh sách số chặn và lịch sử chặn <b>không bao giờ rời khỏi điện thoại</b>.</p>
+  <p>Nếu bạn đồng ý, app gửi một số <b>thống kê ẩn danh</b> để chúng tôi biết app chạy tốt trên những máy nào. Bạn có thể từ chối, tắt hoặc xóa bất cứ lúc nào.</p>
+</section>
+
+<section>
+  <h2>Dữ liệu app dùng trên máy (không gửi đi)</h2>
+  <ul>
+    <li><b>Danh bạ</b>: chỉ để kiểm tra người gọi có phải người quen không. Không đọc ra ngoài, không lưu, không gửi.</li>
+    <li><b>Số điện thoại người gọi</b>: chỉ để quyết định chặn hay cho qua và ghi vào lịch sử chặn <i>trên máy bạn</i>.</li>
+    <li><b>Danh sách số chặn, cài đặt, lịch sử chặn</b>: lưu trong bộ nhớ riêng của app trên máy bạn.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Thống kê ẩn danh (chỉ khi bạn đồng ý)</h2>
+  <p>Khi bạn bấm “Đồng ý”, app gửi lên máy chủ Google Firebase:</p>
+  <ul class="yes">
+    <li>Mã cài đặt ngẫu nhiên do Firebase tạo (không gắn với tên, email hay số điện thoại của bạn)</li>
+    <li>Phiên bản app, phiên bản Android, hãng và dòng máy, ngôn ngữ, mã quốc gia</li>
+    <li>Số lượng cuộc gọi đã chặn (chỉ là con số), số lượng số trong danh sách chặn</li>
+    <li>Các cài đặt đang bật/tắt và quyền đã cấp (bật/tắt)</li>
+    <li>Thời điểm cài đặt lần đầu và lần dùng gần nhất; app được cài từ CH Play hay từ file</li>
+    <li>Sự kiện sử dụng ẩn danh qua Google Analytics for Firebase (ví dụ “đã chặn 1 cuộc gọi”, không kèm số)</li>
+  </ul>
+  <p><b>App KHÔNG BAO GIỜ gửi:</b></p>
+  <ul class="no">
+    <li>Số điện thoại của bạn hoặc của người gọi</li>
+    <li>Danh bạ, lịch sử cuộc gọi, tin nhắn</li>
+    <li>Tên, email, vị trí GPS, mã quảng cáo</li>
+  </ul>
+  <p class="muted">Mục đích: đếm số người dùng, biết app chạy ổn trên dòng máy nào, cải thiện tính năng. Không dùng để quảng cáo, không bán hay chia sẻ cho bên thứ ba.</p>
+</section>
+
+<section>
+  <h2>Lưu trữ và bảo mật</h2>
+  <ul>
+    <li>Dữ liệu thống kê lưu trên Google Firebase (máy chủ khu vực châu Á), truyền qua kết nối mã hóa HTTPS.</li>
+    <li>Chỉ nhà phát triển đăng nhập bằng tài khoản đã xác minh mới xem được thống kê.</li>
+    <li>Thống kê của một máy được giữ tối đa 24 tháng kể từ lần dùng cuối, sau đó bị xóa.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Quyền của bạn</h2>
+  <ul>
+    <li><b>Tắt</b>: bỏ tích “Gửi thống kê ẩn danh” trong phần Cài đặt của app. App vẫn hoạt động đầy đủ.</li>
+    <li><b>Xóa</b>: bấm “Xóa dữ liệu thống kê của tôi” trong app, dữ liệu trên máy chủ bị xóa ngay.</li>
+    <li><b>Gỡ app</b>: mọi dữ liệu trên máy bị xóa cùng app.</li>
+    <li>Bạn cũng có thể gửi email yêu cầu xóa (xem mục Liên hệ).</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Trẻ em</h2>
+  <p>App không nhắm tới trẻ em dưới 13 tuổi và không cố ý thu thập dữ liệu của trẻ em.</p>
+</section>
+
+<section>
+  <h2>Liên hệ</h2>
+  <p>Mọi câu hỏi về quyền riêng tư: <a href="mailto:chanspam.hotro@gmail.com">chanspam.hotro@gmail.com</a></p>
+  <p class="muted">Khi chính sách thay đổi, chúng tôi cập nhật trang này và ghi ngày cập nhật ở đầu trang.</p>
+</section>
+
+<hr>
+
+<section lang="en">
+  <h2>Privacy Policy (English)</h2>
+  <p>“Chặn Spam” (package vn.chanspam) screens incoming calls <b>entirely on your device</b>. Your contacts, block list and call-block history never leave the phone.</p>
+  <p>Only if you opt in, the app sends <b>anonymous statistics</b> to Google Firebase: a random installation ID, app/Android version, device brand and model, language, country code, the <i>number</i> of blocked calls, settings on/off, first/last use time and install source, plus anonymous usage events via Google Analytics for Firebase.</p>
+  <p>The app <b>never</b> sends phone numbers (yours or callers'), contacts, call logs, messages, names, emails, precise location or advertising IDs. Data is not sold or shared with third parties and is not used for advertising.</p>
+  <p>You can turn statistics off at any time in the app settings, delete your statistics with “Xóa dữ liệu thống kê của tôi”, or email us. Statistics are kept for up to 24 months after last use. Contact: <a href="mailto:chanspam.hotro@gmail.com">chanspam.hotro@gmail.com</a></p>
+</section>
+
+</main>
+</body>
+</html>
