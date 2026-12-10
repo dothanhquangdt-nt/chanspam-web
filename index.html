@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Chặn Spam – Quản trị</title>
+<style>
+  :root { --red:#C62828; --red2:#ffebee; --ink:#1d1d1f; --muted:#5f6368; --bg:#f4f5f7; --card:#fff; --line:#e3e5e8; --ok:#2e7d32; --bar:#C62828; }
+  @media (prefers-color-scheme: dark) { :root { --red2:#3a1d1d; --ink:#ececec; --muted:#9aa0a6; --bg:#111214; --card:#1b1c1f; --line:#2c2e33; --bar:#ef5350; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  header { background:var(--red); color:#fff; padding:14px 16px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  header h1 { font-size:19px; margin:0; flex:1; }
+  header .who { font-size:13px; opacity:.9; }
+  button { font:inherit; border:0; border-radius:8px; padding:8px 14px; cursor:pointer; background:#fff; color:var(--red); font-weight:600; }
+  button.ghost { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.6); }
+  main { max-width:1200px; margin:0 auto; padding:16px; }
+  .grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .kpi .v { font-size:28px; font-weight:700; color:var(--red); line-height:1.1; font-variant-numeric:tabular-nums; }
+  .kpi .l { color:var(--muted); font-size:12px; margin-top:4px; }
+  h2 { font-size:15px; margin:0 0 10px; }
+  .two { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); margin-top:12px; }
+  .bars .row { display:grid; grid-template-columns:120px 1fr 44px; gap:8px; align-items:center; margin:5px 0; }
+  .bars .name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bars .track { background:var(--red2); border-radius:4px; height:14px; }
+  .bars .fill { background:var(--bar); height:14px; border-radius:4px; }
+  .bars .n { text-align:right; font-variant-numeric:tabular-nums; color:var(--muted); }
+  svg text { fill:var(--muted); font-size:10px; }
+  .tablewrap { overflow:auto; margin-top:12px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { padding:7px 8px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap; }
+  th { color:var(--muted); font-weight:600; position:sticky; top:0; background:var(--card); cursor:pointer; }
+  td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; vertical-align:middle; }
+  .center { text-align:center; padding:60px 16px; }
+  .err { color:var(--red); }
+  input[type=search] { font:inherit; padding:7px 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); width:240px; max-width:100%; }
+  .muted { color:var(--muted); }
+  .flex { display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:space-between; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🛡️ Chặn Spam · Theo dõi người dùng</h1>
+  <span class="who" id="who"></span>
+  <button class="ghost" id="btnOut" hidden>Đăng xuất</button>
+</header>
+
+<main>
+  <div id="login" class="card center" hidden>
+    <h2 style="font-size:20px">Đăng nhập quản trị</h2>
+    <p class="muted">Chỉ tài khoản Google của chủ app mới xem được dữ liệu.</p>
+    <button id="btnIn" style="background:var(--red);color:#fff">Đăng nhập bằng Google</button>
+    <p id="loginErr" class="err"></p>
+  </div>
+
+  <div id="loading" class="center muted">Đang tải…</div>
+
+  <div id="app" hidden>
+    <div class="flex" style="margin-bottom:12px">
+      <span class="muted" id="updated"></span>
+      <button id="btnReload" style="background:var(--red);color:#fff">Tải lại</button>
+    </div>
+
+    <div class="grid" id="kpis"></div>
+
+    <div class="two">
+      <div class="card"><h2>Máy cài mới mỗi ngày (30 ngày)</h2><div id="chartNew"></div></div>
+      <div class="card"><h2>Máy hoạt động mỗi ngày (30 ngày, theo lần dùng cuối)</h2><div id="chartActive"></div></div>
+    </div>
+
+    <div class="two">
+      <div class="card"><h2>Phiên bản app</h2><div class="bars" id="byVersion"></div></div>
+      <div class="card"><h2>Hãng máy</h2><div class="bars" id="byBrand"></div></div>
+      <div class="card"><h2>Dòng máy (top 10)</h2><div class="bars" id="byModel"></div></div>
+      <div class="card"><h2>Android</h2><div class="bars" id="byAndroid"></div></div>
+      <div class="card"><h2>Quốc gia</h2><div class="bars" id="byCountry"></div></div>
+      <div class="card"><h2>Tỉ lệ bật cài đặt / cấp quyền</h2><div class="bars" id="bySetting"></div></div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <div class="flex">
+        <h2 style="margin:0">Danh sách máy cài (<span id="count">0</span>)</h2>
+        <input type="search" id="q" placeholder="Lọc theo dòng máy, phiên bản, quốc gia…">
+      </div>
+      <div class="tablewrap" style="max-height:560px">
+        <table>
+          <thead><tr id="thead"></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <p class="muted" style="margin-top:8px">Mỗi dòng là 1 lần cài ẩn danh. Không có số điện thoại hay danh tính người dùng.</p>
+    </div>
+  </div>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyANL3GdB6slOLDlUvmr4UCgPiF7KQg0P64",
+  authDomain: "chanspam-51a3d.firebaseapp.com",
+  projectId: "chanspam-51a3d",
+  storageBucket: "chanspam-51a3d.firebasestorage.app",
+  messagingSenderId: "165294280185",
+  appId: "1:165294280185:web:53f36563f477fc2505c128",
+});
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = (id) => document.getElementById(id);
+const DAY = 86400000;
+let rows = [], sortKey = "lastSeen", sortDir = -1;
+
+$("btnIn").onclick = async () => {
+  $("loginErr").textContent = "";
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch (e) { $("loginErr").textContent = "Không đăng nhập được: " + (e.code || e.message); }
+};
+$("btnOut").onclick = () => signOut(auth);
+$("btnReload").onclick = load;
+
+onAuthStateChanged(auth, (u) => {
+  $("loading").hidden = true;
+  $("btnOut").hidden = !u;
+  $("who").textContent = u ? u.email : "";
+  $("login").hidden = !!u;
+  $("app").hidden = !u;
+  if (u) load();
+});
+
+const ts = (v) => v && v.toMillis ? v.toMillis() : (typeof v === "number" ? v : 0);
+
+async function load() {
+  $("updated").textContent = "Đang tải…";
+  try {
+    const snap = await getDocs(collection(db, "installs"));
+    rows = snap.docs.map((d) => {
+      const x = d.data();
+      return { id: d.id, ...x, first: ts(x.firstSeen), last: ts(x.lastSeen) };
+    });
+    render();
+    $("updated").textContent = "Cập nhật lúc " + new Date().toLocaleString("vi-VN");
+  } catch (e) {
+    $("app").hidden = true; $("login").hidden = false;
+    $("loginErr").textContent = e.code === "permission-denied"
+      ? "Tài khoản này không có quyền xem dữ liệu. Hãy đăng nhập bằng Gmail của chủ app."
+      : "Lỗi tải dữ liệu: " + (e.code || e.message);
+  }
+}
+
+function count(arr, f) {
+  const m = new Map();
+  for (const r of arr) { const k = f(r) ?? "?"; m.set(k, (m.get(k) || 0) + 1); }
+  return [...m.entries()].sort((a, b) => b[1] - a[1]);
+}
+
+function bars(el, entries, total, limit = 8) {
+  const max = Math.max(1, ...entries.map((e) => e[1]));
+  el.innerHTML = entries.slice(0, limit).map(([k, v]) =>
+    `<div class="row"><span class="name" title="${esc(k)}">${esc(k)}</span>
+     <span class="track"><span class="fill" style="display:block;width:${(v / max) * 100}%"></span></span>
+     <span class="n">${total ? Math.round((v / total) * 100) + "%" : v}</span></div>`).join("")
+    || '<p class="muted">Chưa có dữ liệu</p>';
+}
+
+function dayChart(el, counts) {
+  const W = 560, H = 150, pad = 22, n = counts.length;
+  const max = Math.max(1, ...counts.map((c) => c.v));
+  const bw = (W - pad) / n;
+  let s = `<svg viewBox="0 0 ${W} ${H + 18}" width="100%" role="img">`;
+  counts.forEach((c, i) => {
+    const h = (c.v / max) * (H - 10);
+    s += `<rect x="${pad + i * bw + 1}" y="${H - h}" width="${bw - 2}" height="${h}" rx="2" fill="var(--bar)"><title>${c.label}: ${c.v}</title></rect>`;
+    if (i % 5 === 0 || i === n - 1) s += `<text x="${pad + i * bw + bw / 2}" y="${H + 13}" text-anchor="middle">${c.label}</text>`;
+  });
+  s += `<text x="0" y="10">${max}</text><text x="0" y="${H}">0</text></svg>`;
+  el.innerHTML = s;
+}
+
+function perDay(field) {
+  const start = new Date(); start.setHours(0, 0, 0, 0);
+  const out = [];
+  for (let i = 29; i >= 0; i--) {
+    const d0 = start.getTime() - i * DAY, d1 = d0 + DAY;
+    const d = new Date(d0);
+    out.push({ label: d.getDate() + "/" + (d.getMonth() + 1), v: rows.filter((r) => r[field] >= d0 && r[field] < d1).length });
+  }
+  return out;
+}
+
+function render() {
+  const now = Date.now(), n = rows.length;
+  const act = (ms) => rows.filter((r) => now - r.last <= ms).length;
+  const sum = (k) => rows.reduce((a, r) => a + (Number(r[k]) || 0), 0);
+  const kpis = [
+    ["Tổng máy đã cài", n],
+    ["Hoạt động 24 giờ", act(DAY)],
+    ["Hoạt động 7 ngày", act(7 * DAY)],
+    ["Hoạt động 30 ngày", act(30 * DAY)],
+    ["Cài mới 7 ngày", rows.filter((r) => now - r.first <= 7 * DAY).length],
+    ["Cuộc gọi đã chặn", sum("blockedTotal").toLocaleString("vi-VN")],
+    ["Chặn hôm nay (tất cả máy)", sum("blockedToday").toLocaleString("vi-VN")],
+    ["Cài từ CH Play", rows.filter((r) => r.installSource === "play").length],
+  ];
+  $("kpis").innerHTML = kpis.map(([l, v]) => `<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+
+  dayChart($("chartNew"), perDay("first"));
+  dayChart($("chartActive"), perDay("last"));
+
+  bars($("byVersion"), count(rows, (r) => r.appVersion), n);
+  bars($("byBrand"), count(rows, (r) => (r.brand || "?").toUpperCase()), n);
+  bars($("byModel"), count(rows, (r) => r.model), n, 10);
+  bars($("byAndroid"), count(rows, (r) => "Android " + r.androidVersion), n);
+  bars($("byCountry"), count(rows, (r) => r.country), n);
+  const flags = [["Đặt làm app lọc cuộc gọi", "roleGranted"], ["Cấp quyền danh bạ", "contactsGranted"], ["Chạy ngầm không giới hạn", "batteryUnrestricted"],
+    ["Chặn mọi số lạ", "blockUnknown"], ["Chặn kiểu im lặng", "silentMode"], ["Tự chặn số dồn dập", "autoBlock"]];
+  bars($("bySetting"), flags.map(([l, k]) => [l, rows.filter((r) => r[k] === true).length]), n, 10);
+
+  renderTable();
+}
+
+const cols = [
+  ["lastSeen", "Dùng gần nhất", (r) => when(r.last)],
+  ["firstSeen", "Cài lúc", (r) => fmt(r.first)],
+  ["model", "Dòng máy", (r) => esc((r.brand || "") + " " + (r.model || ""))],
+  ["androidVersion", "Android", (r) => esc(r.androidVersion)],
+  ["appVersion", "App", (r) => esc(r.appVersion)],
+  ["country", "QG", (r) => esc(r.country)],
+  ["blockedTotal", "Đã chặn", (r) => r.blockedTotal ?? 0, true],
+  ["blocked7d", "7 ngày", (r) => r.blocked7d ?? 0, true],
+  ["listSize", "DS chặn", (r) => r.listSize ?? 0, true],
+  ["opens", "Lần mở", (r) => r.opens ?? 0, true],
+  ["roleGranted", "Lọc gọi", (r) => yn(r.roleGranted)],
+  ["installSource", "Nguồn", (r) => r.installSource === "play" ? "CH Play" : esc(r.installSource || "?")],
+];
+const sortVal = (r, k) => k === "lastSeen" ? r.last : k === "firstSeen" ? r.first : r[k] ?? "";
+
+function renderTable() {
+  $("thead").innerHTML = cols.map(([k, l]) => `<th data-k="${k}">${l}${k === sortKey ? (sortDir < 0 ? " ▾" : " ▴") : ""}</th>`).join("");
+  document.querySelectorAll("th").forEach((th) => th.onclick = () => {
+    const k = th.dataset.k; sortDir = k === sortKey ? -sortDir : -1; sortKey = k; renderTable();
+  });
+  const q = $("q").value.trim().toLowerCase();
+  const list = rows.filter((r) => !q || [r.brand, r.model, r.appVersion, r.country, r.androidVersion].join(" ").toLowerCase().includes(q))
+    .sort((a, b) => { const x = sortVal(a, sortKey), y = sortVal(b, sortKey); return (x > y ? 1 : x < y ? -1 : 0) * sortDir; });
+  $("count").textContent = list.length;
+  $("tbody").innerHTML = list.slice(0, 1000).map((r) =>
+    "<tr>" + cols.map(([, , f, num]) => `<td${num ? ' class="num"' : ""}>${f(r)}</td>`).join("") + "</tr>").join("");
+}
+$("q").oninput = renderTable;
+
+function when(ms) {
+  if (!ms) return "?";
+  const d = Date.now() - ms, color = d < DAY ? "var(--ok)" : d < 7 * DAY ? "#f9a825" : "var(--muted)";
+  const t = d < 3600000 ? Math.max(1, Math.round(d / 60000)) + " phút trước"
+    : d < DAY ? Math.round(d / 3600000) + " giờ trước" : Math.round(d / DAY) + " ngày trước";
+  return `<span class="dot" style="background:${color}"></span>${t}`;
+}
+const fmt = (ms) => ms ? new Date(ms).toLocaleDateString("vi-VN") : "?";
+const yn = (b) => b ? "✓" : "–";
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+</script>
+</body>
+</html>
